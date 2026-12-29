@@ -88,7 +88,7 @@ function get(m:Material,key:string){
 }
 function assess(m:Material,c:Criterion):string{
   const actual=get(m,c.key), target=c.value;
-  if(c.key==="Keyword"){\n    const evidence=norm(get(m,c.key));\n    return (target as string[]).some(token=>fuzzyToken(evidence,norm(token)))?"Match":"No match";\n  }\n  if(c.key==="Mechanism"){
+  if(c.key==="Keyword"){\n    const evidence=norm(get(m,c.key));\n    return (target as string[]).every(token=>fuzzyToken(evidence,norm(token)))?"Match":"No match";\n  }\n  if(c.key==="Mechanism"){
     const evidence=norm([m.mechanism,m.notes,m.evidence,m.advantages,m.limitations].join(" "));
     return (target as string[]).some(k=>MECH[k].some(a=>fuzzyPhrase(evidence,norm(a))))?"Match":(!actual||["other","not reported","not stated","unknown","n/a"].includes(norm(actual)))?"Not reported":"No match";
   }
