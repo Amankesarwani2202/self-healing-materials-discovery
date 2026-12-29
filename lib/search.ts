@@ -45,7 +45,7 @@ function fuzzyPhrase(haystack:string,needle:string):boolean {
   if(!needle)return false;
   if(haystack.includes(needle))return true;
   const words=needle.split(" ").filter(Boolean);
-  if(words.length===1){return haystack.split(" ").some(w=>w.length>=4&&editDistance(w,needle)<=1);}
+  if(words.length===1){return haystack.split(" ").includes(needle);}
   const candidates=haystack.split(" ");
   return words.every(word=>candidates.some(w=>w===word||(word.length>=5&&w.length>=5&&editDistance(w,word)<=1)));
 }
@@ -88,7 +88,7 @@ function get(m:Material,key:string){
 }
 function assess(m:Material,c:Criterion):string{
   const actual=get(m,c.key), target=c.value;
-  if(c.key==="Mechanism"){
+  if(c.key==="Keyword"){\n    const evidence=norm(get(m,c.key));\n    return (target as string[]).some(token=>fuzzyToken(evidence,norm(token)))?"Match":"No match";\n  }\n  if(c.key==="Mechanism"){
     const evidence=norm([m.mechanism,m.notes,m.evidence,m.advantages,m.limitations].join(" "));
     return (target as string[]).some(k=>MECH[k].some(a=>fuzzyPhrase(evidence,norm(a))))?"Match":(!actual||["other","not reported","not stated","unknown","n/a"].includes(norm(actual)))?"Not reported":"No match";
   }
