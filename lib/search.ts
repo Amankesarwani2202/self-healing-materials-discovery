@@ -49,10 +49,14 @@ function fuzzyPhrase(haystack:string,needle:string):boolean {
   const candidates=haystack.split(" ");
   return words.every(word=>candidates.some(w=>w===word||(word.length>=5&&w.length>=5&&editDistance(w,word)<=1)));
 }
+function fuzzyToken(haystack:string,token:string):boolean {
+  if(!token)return false;
+  return haystack.split(" ").some(word=>word===token||(token.length>=5&&word.length>=5&&editDistance(word,token)<=1));
+}
 export function matchesText(value:unknown,query:string):boolean {
   const hay=norm(value), q=norm(query);
   if(!q)return true;
-  return q.split(" ").filter(Boolean).some(token=>fuzzyPhrase(hay,token)) || fuzzyPhrase(hay,q);
+  return q.split(" ").filter(Boolean).some(token=>fuzzyToken(hay,token)) || fuzzyPhrase(hay,q);
 }
 function aliasHits(q:string, aliases:string[]):boolean { return aliases.some(a=>fuzzyPhrase(q,norm(a))); }
 
